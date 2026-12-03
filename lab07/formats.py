@@ -32,4 +32,49 @@ def _convert(value: str):
         return float(value)
     return value
 
+def parse_settings(lines: list[str]) -> dict:
+    """Простой YAML: «ключ: значение», списки через «- », комментарии после #."""
+    result = {}
+    current_list = None  # список, в который сейчас добавляем элементы
+    for raw in lines:
+        line = raw.split("#", 1)[0].strip()  # убираем комментарий
+        if not line:
+            continue
+        if line == "-" or line.startswith("- "):
+            if current_list is not None:
+                current_list.append(_convert(line[1:].strip()))
+            continue
+        if ":" not in line:
+            continue
+        key, value = line.split(":", 1)
+        key = key.strip()
+        value = value.strip()
+        if value == "":
+            current_list = []
+            result[key] = current_list
+        else:
+            current_list = None
+            result[key] = _convert(value)
+    return result
+
+
+def merge_by_key(rows: list[dict], extra: dict, key: str = "id") -> list[dict]:
+    """Дополняет записи данными из словаря extra по значению поля key.
+    Поля самой записи важнее полей из справочника."""
+    merged = []
+    for row in rows:
+        value = row.get(key)
+        info = extra.get(value)
+        if info is None and value is not None:
+            info = extra.get(str(value))
+        if info:
+            merged.append({**info, **row})
+        else:
+            merged.append(dict(row))
+    return merged
+
+
+def records_to_json(records: list[dict]) -> str:
+    """Список словарей -> JSON: отступ 2, ключи по алфавиту, кириллица как есть."""
+    return json.dumps(records, ensure_ascii=False, indent=2, sort_keys=True)
 
