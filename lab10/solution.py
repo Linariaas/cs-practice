@@ -52,3 +52,29 @@ def point_distance(first: list[float], second: list[float]) -> float:
     """Евклидово расстояние между двумя точками через np.linalg.norm."""
     diff = np.array(first, dtype=float) - np.array(second, dtype=float)
     return round(float(np.linalg.norm(diff)), 6)
+
+def matrix_multiply(left: list[list[float]], right: list[list[float]]) -> list[list[float]]:
+    """Матричное произведение left @ right."""
+    return (np.array(left, dtype=float) @ np.array(right, dtype=float)).tolist()
+
+
+def transpose_matrix(matrix: list[list[float]]) -> list[list[float]]:
+    """Транспонирование: строки становятся столбцами."""
+    return np.array(matrix, dtype=float).T.tolist()
+
+
+def solve_system(matrix: list[list[float]], vector: list[float]) -> list[float]:
+    """Решает систему matrix @ x = vector через np.linalg.solve (без обратной матрицы)."""
+    x = np.linalg.solve(np.array(matrix, dtype=float), np.array(vector, dtype=float))
+    return np.round(x, 6).tolist()
+
+
+def tensor_channel_mean(tensor: list) -> list:
+    """Среднее по последней оси тензора (например, RGB-каналы)."""
+    return np.array(tensor, dtype=float).mean(axis=-1).tolist()
+
+
+def point_distance(first: list[float], second: list[float]) -> float:
+    """Евклидово расстояние между двумя точками через np.linalg.norm."""
+    diff = np.array(first, dtype=float) - np.array(second, dtype=float)
+    return round(float(np.linalg.norm(diff)), 6)
